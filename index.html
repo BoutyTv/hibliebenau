@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIB Liebenau</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <style>
+        /* Global Styles - Clean and Minimalistic */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #fff;
+            color: #1a1a1c;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism for Dock and Menu Button */
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease-out;
+        }
+
+        .glass:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Top Navigation */
+        header {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dock {
+            max-width: 600px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 8px;
+        }
+
+        .dock a {
+            color: #1a1a1c;
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 600;
+            line-height: 18px;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            transition: all 0.2s ease-out;
+            white-space: nowrap;
+        }
+
+        .dock a:hover {
+            color: #fff;
+            background: #f28c38;
+            transform: translateY(-1px);
+        }
+
+        .dock i {
+            font-size: 11px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo img {
+            height: 18px;
+            width: auto;
+        }
+
+        /* Hamburger Menu Button */
+        .menu-button {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: all 0.3s ease-out;
+        }
+
+        .menu-button i {
+            font-size: 14px;
+            color: #1a1a1c;
+        }
+
+        .menu-button:hover {
+            background: #f28c38;
+        }
+
+        .menu-button:hover i {
+            color: #fff;
+        }
+
+        /* Dropdown Menu */
+        .dropdown-menu {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s ease-out;
+            z-index: 999;
+            padding: 10px;
+            min-width: 200px;
+        }
+
+        .dropdown-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .main-category {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            color: #1a1a1c;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+            border-radius: 999px;
+            transition: all 0.2s ease-out;
+            cursor: pointer;
+        }
+
+        .main-category:hover {
+            background: #f28c38;
+            color: #fff;
+        }
+
+        .main-category i {
+            font-size: 14px;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(242, 140, 56, 0.2);
+            border-radius: 50%;
+            transition: background 0.2s ease-out;
+        }
+
+        .main-category:hover i {
+            background: #fff;
+            color: #f28c38;
+        }
+
+        .submenu {
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            margin-top: 4px;
+            margin-left: 20px;
+            transition: max-height 0.4s ease-out, opacity 0.4s ease-out;
+        }
+
+        .submenu.open {
+            max-height: 200px;
+            opacity: 1;
+        }
+
+        .submenu a {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            color: #1a1a1c;
+            text-decoration: none;
+            font-size: 11px;
+            border-radius: 999px;
+            transition: all 0.2s ease-out;
+        }
+
+        .submenu a:hover {
+            background: #f28c38;
+            color: #fff;
+        }
+
+        .submenu a i {
+            font-size: 12px;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(242, 140, 56, 0.1);
+            border-radius: 50%;
+            transition: background 0.2s ease-out;
+        }
+
+        .submenu a:hover i {
+            background: #fff;
+            color: #f28c38;
+        }
+
+        /* Slideshow (YouTube Banner Style) */
+        .slideshow {
+            position: relative;
+            max-width: 700px;
+            margin: 60px auto 20px;
+            height: 150px;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+
+        .slideshow-dots {
+            position: absolute;
+            bottom: 10px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .slideshow-dots span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            margin: 0 5px;
+            background: #ccc;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.2s ease-out;
+        }
+
+        .slideshow-dots span.active {
+            background: #f28c38;
+        }
+
+        /* Hero Text Below Banner */
+        .hero-text {
+            text-align: center;
+            max-width: 700px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .hero-text h1 {
+            font-size: 36px;
+            font-weight: 700;
+            color: #1a1a1c;
+        }
+
+        .hero-text p {
+            font-size: 16px;
+            color: #66666b;
+            margin: 8px 0 12px;
+        }
+
+        .cta {
+            background: #f28c38;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 999px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background 0.2s ease-out, transform 0.2s ease-out;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .cta:hover {
+            background: #e07b30;
+            transform: translateY(-2px);
+        }
+
+        .cta i {
+            margin-right: 6px;
+        }
+
+        /* Content Section */
+        .content {
+            max-width: 900px;
+            margin: 20px auto 80px;
+            padding: 0 15px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .content-item {
+            background: linear-gradient(145deg, #ffffff, #f5f7fa);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease-out;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .content-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            background: linear-gradient(145deg, #ffffff, #e6e9f0);
+        }
+
+        .content-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .content-item h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1c;
+            margin: 8px 0;
+        }
+
+        .content-item p {
+            font-size: 12px;
+            color: #4a4a4f;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .content-item .cta {
+            font-size: 12px;
+            padding: 6px 12px;
+        }
+
+        /* Map Section */
+        .map-section {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 15px;
+        }
+
+        .map-container {
+            background: linear-gradient(145deg, #ffffff, #f5f7fa);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 350px;
+            border-radius: 12px;
+            transition: all 0.3s ease-out;
+        }
+
+        .map-container iframe:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .map-link {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .map-link a.cta, .map-link button.cta {
+            font-size: 12px;
+            padding: 8px 16px;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .map-container iframe {
+                height: 250px;
+            }
+        }
+
+        /* Footer */
+        footer {
+            padding: 20px 15px;
+            text-align: center;
+            font-size: 9px;
+            color: #66666b;
+            background: #fff;
+        }
+
+        footer a {
+            color: #f28c38;
+        }
+
+        .footer-info p {
+            margin: 2px 0;
+        }
+
+        .languages {
+            margin-top: 6px;
+        }
+
+        .languages a {
+            margin: 0 5px;
+            font-size: 9px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate {
+            opacity: 0;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="dock glass">
+            <div class="logo">
+                <img src="https://iili.io/KVqyBEu.png" alt="HIB Liebenau Logo">
+            </div>
+            <a href="#"><i class="fas fa-home"></i> Home</a>
+            <a href="#"><i class="fas fa-newspaper"></i> News</a>
+            <a href="#"><i class="fas fa-envelope"></i> Microsoft 365</a>
+            <a href="#"><i class="fas fa-envelope-open-text"></i> Mail</a>
+            <a href="#"><i class="fas fa-book"></i> Klassenbuch</a>
+            <a href="#"><i class="fas fa-globe"></i> Erasmus+</a>
+        </div>
+        <div class="menu-button glass" onclick="toggleMenu()">
+            <i class="fas fa-bars"></i>
+        </div>
+        <div class="dropdown-menu" id="dropdownMenu">
+            <div class="main-category" onclick="toggleSubmenu(this)">
+                <i class="fas fa-phone"></i> Kontakt
+            </div>
+            <div class="submenu">
+                <a href="#"><i class="fas fa-envelope"></i> E-Mail</a>
+                <a href="#"><i class="fas fa-map-marker-alt"></i> Adresse</a>
+            </div>
+            <div class="main-category" onclick="toggleSubmenu(this)">
+                <i class="fas fa-graduation-cap"></i> Angebote
+            </div>
+            <div class="submenu">
+                <a href="#"><i class="fas fa-language"></i> Bundesgymnasium</a>
+                <a href="#"><i class="fas fa-running"></i> Bundesrealgymnasium</a>
+                <a href="#"><i class="fas fa-futbol"></i> Oberstufenrealgymnasium</a>
+                <a href="#"><i class="fas fa-home"></i> Bundesinternat</a>
+            </div>
+            <div class="main-category" onclick="toggleSubmenu(this)">
+                <i class="fas fa-newspaper"></i> Neuigkeiten
+            </div>
+            <div class="submenu">
+                <a href="#"><i class="fas fa-vote-yea"></i> Schüler:innen-Vertretung</a>
+                <a href="#"><i class="fas fa-book-open"></i> Bibliothekszeiten</a>
+                <a href="#"><i class="fas fa-fish"></i> Meeresbiologische Woche</a>
+            </div>
+            <div class="main-category" onclick="toggleSubmenu(this)">
+                <i class="fas fa-hands-helping"></i> Unterstützung
+            </div>
+            <div class="submenu">
+                <a href="#"><i class="fas fa-headset"></i> Psychologischer Support</a>
+                <a href="#"><i class="fas fa-user-friends"></i> Schüler:innen-Beratung</a>
+                <a href="#"><i class="fas fa-shield-alt"></i> Kinderschutz</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="slideshow">
+        <div class="slide active">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/2/27/BG-BORG_HIB_Graz_Liebenau_-_Main_building_1854_20090928_401.jpg" alt="HIB Liebenau Main Building">
+        </div>
+        <div class="slide">
+            <img src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=700&q=80" alt="HIB Liebenau Campus">
+        </div>
+        <div class="slide">
+            <img src="https://images.unsplash.com/photo-1591123120675-6f7f1aae0e5b?ixlib=rb-4.0.3&auto=format&fit=crop&w=700&q=80" alt="HIB Liebenau Classroom">
+        </div>
+        <div class="slideshow-dots"></div>
+    </div>
+
+    <div class="hero-text animate">
+        <h1>HIB Liebenau</h1>
+        <p>Bildung | Sprachen | Sport</p>
+        <a href="#" class="cta"><i class="fas fa-info-circle"></i> Infos</a>
+    </div>
+
+    <div class="content">
+        <div class="content-grid">
+            <div class="content-item animate">
+                <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Bundesgymnasium">
+                <h3>Bundesgymnasium</h3>
+                <p>Schwerpunkt auf Sprachen mit intensiven Kursen in Englisch, Französisch, Spanisch und Latein. Fördert interkulturelle Kompetenz und Vorbereitung auf internationale Zertifikate.</p>
+                <a href="#" class="cta"><i class="fas fa-info-circle"></i> Mehr</a>
+            </div>
+            <div class="content-item animate">
+                <img src="https://images.unsplash.com/photo-1516321318423-4c8ce8f60935?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Bundesrealgymnasium">
+                <h3>Bundesrealgymnasium</h3>
+                <p>Fokus auf sportliche Ausbildung mit modernen Trainingsanlagen und spezialisierten Programmen für Leichtathletik, Schwimmen und mehr.</p>
+                <a href="#" class="cta"><i class="fas fa-info-circle"></i> Mehr</a>
+            </div>
+            <div class="content-item animate">
+                <img src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Oberstufenrealgymnasium">
+                <h3>Oberstufenrealgymnasium</h3>
+                <p>Spezialisierter Ballsportzweig mit professionellem Training in Fußball, Volleyball und Basketball. Enge Zusammenarbeit mit regionalen Vereinen.</p>
+                <a href="#" class="cta"><i class="fas fa-info-circle"></i> Mehr</a>
+            </div>
+            <div class="content-item animate">
+                <img src="https://images.unsplash.com/photo-1546410531-1564d42b4163?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Bundesinternat">
+                <h3>Bundesinternat</h3>
+                <p>Höhere Internatsschule mit umfassender Betreuung, modernen Wohnmöglichkeiten und einem Programm, das akademische und persönliche Entwicklung fördert.</p>
+                <a href="#" class="cta"><i class="fas fa-info-circle"></i> Mehr</a>
+            </div>
+        </div>
+    </div>
+
+    <section class="map-section animate">
+        <div class="map-container">
+            <iframe 
+                id="mapIframe"
+                width="100%" 
+                height="350" 
+                frameborder="0" 
+                style="border: 1px solid #1a1a1c; border-radius: 12px;" 
+                allowfullscreen="" 
+                aria-label="Satellite map showing HIB Liebenau location at Kadettengasse 19, Graz"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2716.4620420182274!2d15.4560!3d47.0370!2m3!1f0!2f0!3f90!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x476e35b7c2b8e2b5%3A0x3f1c3b7b8c2b8e2b!2sHIB%20Liebenau!5e1!3m2!1sen!2sat!4v1696454321123!5m2!1sen!2sat&maptype=satellite">
+            </iframe>
+            <div class="map-link">
+                <button id="toggleMapType" class="cta" aria-label="Toggle between satellite and roadmap views">
+                    <i class="fas fa-layer-group"></i> Roadmap View
+                </button>
+                <a href="https://www.google.com/maps/place/HIB+Liebenau/@47.0370,15.4582,17z/data=!3m1!4b1!5m2!4m1!1g0x476e35b7c2b8e2b5:0x3f1c3b7b8c2b8e2b?hl=en&maptype=satellite&heading=90" class="cta">
+                    <i class="fas fa-map"></i> Größere Karte anzeigen
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-info">
+            <p><strong>BG/BRG/BORG Graz-Liebenau</strong></p>
+            <p>Kadettengasse 19, 8041 Graz</p>
+            <p><a href="mailto:office@hib-liebenau.at">office@hib-liebenau.at</a></p>
+        </div>
+        <div class="languages">
+            <a href="#">EN</a> |
+            <a href="#">FR</a> |
+            <a href="#">ES</a> |
+            <a href="#">LA</a> |
+            <a href="#">RU</a> |
+            <a href="#">IT</a>
+        </div>
+        <p style="margin-top: 6px;">© 2025 HIB Liebenau</p>
+    </footer>
+
+    <script>
+        // Scroll animation observer
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate');
+                }
+            });
+        }, { threshold: 0.3 });
+
+        document.querySelectorAll('.animate').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Slideshow logic
+        const slides = document.querySelectorAll('.slide');
+        let currentSlide = 0;
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === index);
+            });
+            // Update active dot
+            document.querySelectorAll('.slideshow-dots span').forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        }
+
+        // Auto-slide every 5 seconds
+        setInterval(nextSlide, 5000);
+
+        // Add navigation dots
+        const slideshowContainer = document.querySelector('.slideshow');
+        const dotsContainer = document.querySelector('.slideshow-dots');
+        slides.forEach((_, i) => {
+            const dot = document.createElement('span');
+            dot.addEventListener('click', () => {
+                currentSlide = i;
+                showSlide(currentSlide);
+            });
+            dotsContainer.appendChild(dot);
+        });
+        // Set initial active dot
+        showSlide(currentSlide);
+
+        // Toggle dropdown menu
+        function toggleMenu() {
+            const menu = document.getElementById('dropdownMenu');
+            menu.classList.toggle('active');
+        }
+
+        // Toggle submenu
+        function toggleSubmenu(element) {
+            const submenu = element.nextElementSibling;
+            if (submenu && submenu.classList.contains('submenu')) {
+                submenu.classList.toggle('open');
+            }
+        }
+
+        // Map type toggle
+        const mapIframe = document.getElementById('mapIframe');
+        const toggleMapButton = document.getElementById('toggleMapType');
+        let isSatellite = true;
+
+        toggleMapButton.addEventListener('click', () => {
+            isSatellite = !isSatellite;
+            const mapType = isSatellite ? 'satellite' : 'roadmap';
+            const buttonText = isSatellite ? 'Roadmap View' : 'Satellite View';
+            const ariaLabel = isSatellite ? 'Toggle to roadmap view' : 'Toggle to satellite view';
+            mapIframe.src = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2716.4620420182274!2d15.4560!3d47.0370!2m3!1f0!2f0!3f90!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x476e35b7c2b8e2b5%3A0x3f1c3b7b8c2b8e2b!2sHIB%20Liebenau!5e${isSatellite ? '1' : '0'}!3m2!1sen!2sat!4v1696454321123!5m2!1sen!2sat&maptype=${mapType}`;
+            toggleMapButton.innerHTML = `<i class="fas fa-layer-group"></i> ${buttonText}`;
+            toggleMapButton.setAttribute('aria-label', ariaLabel);
+        });
+    </script>
+</body>
+</html>
